@@ -7,6 +7,9 @@ on:
     branches: [master]
   workflow_dispatch:
 
+permissions:
+  contents: write  # Needed to push the generated HTML report to the gh-pages branch
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
@@ -28,11 +31,28 @@ jobs:
           api_url: ${{ secrets.API_URL }}
           api_key: ${{ secrets.API_KEY }}
           project_id: ${{ secrets.PROJECT_ID }}
-        run: uv run python -m pytest -v # --alluredir=allure-results
+        run: uv run python -m pytest -v --alluredir=allure-results
 
-    #   - name: Upload Allure results artifact
-    #     if: always()
-    #     uses: actions/upload-artifact@v4
-    #     with:
-    #       name: allure-results
-    #       path: allure-results
+      - name: Get Allure history
+        if: always()
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Generate Allure report
+        if: always()
+        uses: simple-elf/allure-report-action@v1.7
+        with:
+          allure_results: allure-results
+          allure_history: allure-history
+          keep_reports: 20
+
+      - name: Deploy report to GitHub Pages
+        if: always() && github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history
