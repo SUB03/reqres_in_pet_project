@@ -1,0 +1,1 @@
+pet project for test automatization for reqres.in
