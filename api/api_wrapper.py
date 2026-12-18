@@ -11,6 +11,12 @@ class ReqresWrapper:
         self.project_id=project_id
         self.headers={"x-api-key": self.api_key}
 
+    def list_records_no_api_key(self):
+        r = requests.get(
+            f"{self.url}/collections/products/records?project_id={self.project_id}",
+        )
+        return r
+
     def list_records(self) -> requests.Response:
         r = requests.get(
             f"{self.url}/collections/products/records?project_id={self.project_id}",
@@ -40,27 +46,13 @@ class ReqresWrapper:
     def update_record(
             self,
             record_id: str | int,
-            name: Optional[str] = None,
-            price: Optional[float] = None,
-            category: Optional[str] = None,
-            in_stock: Optional[bool] = None
+            product: Product
         ) -> requests.Response:
-
-        data = {
-            "data": {
-                k: v for k, v in {
-                    "name": name,
-                    "price": price,
-                    "category": category,
-                    "in_stock": in_stock,
-                }.items() if v is not None
-            }
-        }
 
         r = requests.put(
             f"{self.url}/collections/products/records/{record_id}?project_id={self.project_id}",
             headers=self.headers,
-            json=data
+            json={"data": product.model_dump(exclude_none=True)}
         )
         return r
 

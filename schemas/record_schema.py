@@ -12,12 +12,13 @@ class Product(BaseModel):
 class Record(BaseModel):
     id: UUID
     created_at: datetime
+    updated_at: datetime
     data: Product
 
 class CreateRecordResponse(BaseModel):
     data: Record
 
-class GetRecordRespone(BaseModel):
+class GetRecordResponse(BaseModel):
     data: Record
 
 class ListRecordsResponse(BaseModel):
