@@ -13,11 +13,11 @@ def test_create_record_valid(created_record):
         name="example",
         price=99.9,
         category="example",
-        in_stock="true"
+        in_stock=True
     )
     response = created_record(product)
-    record = CreateRecordResponse.model_validate(response.json()).data
     assert response.ok
+    record = CreateRecordResponse.model_validate(response.json()).data
     assert record.data.name == "example"
 
 @pytest.mark.parametrize(["name", "price", "category", "in_stock"], [
@@ -50,7 +50,7 @@ def test_get_record_valid(reqres_api, created_record):
     get_res = reqres_api.get_record(created.id)
     assert get_res.ok
 
-    fetched = GetRecordRespone.model_validate(get_res.json()).data
+    fetched = GetRecordResponse.model_validate(get_res.json()).data
     assert fetched.id == created.id
     assert fetched.data == product
 
