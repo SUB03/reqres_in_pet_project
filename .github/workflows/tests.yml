@@ -1,0 +1,38 @@
+name: API Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python and install dependencies
+        run: uv sync --locked
+
+      - name: Run pytest
+        env:
+          api_url: ${{ secrets.API_URL }}
+          api_key: ${{ secrets.API_KEY }}
+          project_id: ${{ secrets.PROJECT_ID }}
+        run: uv run pytest -v --alluredir=allure-results
+
+    #   - name: Upload Allure results artifact
+    #     if: always()
+    #     uses: actions/upload-artifact@v4
+    #     with:
+    #       name: allure-results
+    #       path: allure-results
