@@ -28,7 +28,7 @@ jobs:
           api_url: ${{ secrets.API_URL }}
           api_key: ${{ secrets.API_KEY }}
           project_id: ${{ secrets.PROJECT_ID }}
-        run: uv run pytest -v --alluredir=allure-results
+        run: uv run python -m pytest -v # --alluredir=allure-results
 
     #   - name: Upload Allure results artifact
     #     if: always()
